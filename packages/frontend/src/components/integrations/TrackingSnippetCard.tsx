@@ -15,7 +15,7 @@ import { findTrackingPlatform, TRACKING_PLATFORMS } from '@/lib/trackingPlatform
 import { UtmPatternStep } from './UtmPatternStep';
 
 /**
- * O loader que o cliente cola na página de vendas. Cria a fila sentinel.q
+ * O loader que o cliente cola na página de vendas. Cria a fila trk.q
  * para chamadas feitas antes de o tracker.js baixar, e carrega o script de
  * forma assíncrona — não trava a renderização da página.
  */
@@ -23,7 +23,7 @@ function buildSnippet(scriptUrl: string, workspaceId: string) {
   return `<script>
 (function(s,e,n,t,i){s[n]=s[n]||function(){(s[n].q=s[n].q||[]).push(arguments)};
 var js=e.createElement('script');js.async=1;js.src=t+'?tid='+i;
-e.head.appendChild(js)})(window,document,'sentinel','${scriptUrl}','${workspaceId}');
+e.head.appendChild(js)})(window,document,'trk','${scriptUrl}','${workspaceId}');
 </script>`;
 }
 
@@ -119,7 +119,7 @@ export function TrackingSnippetCard({
     try {
       const res = await fetch(`https://${trackingDomain}/api/t/ping`, { cache: 'no-store' });
       const body = await res.json();
-      setCheck(res.ok && body?.service === 'sentinela-tracking' ? 'ok' : 'fail');
+      setCheck(res.ok && body?.service === 'painel-tracking' ? 'ok' : 'fail');
     } catch {
       setCheck('fail');
     }
@@ -298,9 +298,9 @@ export function TrackingSnippetCard({
             link, formulário, botão com a URL no <code className="font-mono text-foreground">onclick</code> ou
             redirecionamento. Todos os parâmetros da URL de chegada e o indexador vão junto para o checkout. Botão para
             um domínio fora da lista de plataformas? Marque com{' '}
-            <code className="font-mono text-foreground">data-sentinel-checkout</code>. Redirecionamento feito pelo seu
+            <code className="font-mono text-foreground">data-trk-checkout</code>. Redirecionamento feito pelo seu
             próprio script? Troque o <code className="font-mono text-foreground">location.href = url</code> por{' '}
-            <code className="font-mono text-foreground">sentinel('checkout', url)</code>.
+            <code className="font-mono text-foreground">trk('checkout', url)</code>.
           </p>
           <p className="text-muted-foreground/70">
             Não coleta nome nem e-mail na página, e respeita o Do Not Track do navegador. O IP fica 90 dias, para a

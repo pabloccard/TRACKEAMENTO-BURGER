@@ -38,7 +38,7 @@ export default function Settings() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-4xl space-y-6 animate-sentinel-in">
+      <div className="mx-auto max-w-4xl space-y-6 animate-page-in">
         <div>
           <h1 className="text-xl font-semibold text-foreground">Configurações</h1>
           <p className="text-sm text-muted-foreground/70 mt-1">Gerencie sua conta e preferências</p>

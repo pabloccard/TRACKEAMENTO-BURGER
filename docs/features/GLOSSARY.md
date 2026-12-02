@@ -1,6 +1,6 @@
 # Glossario
 
-Termos usados em toda a documentacao do Sentinela.
+Termos usados em toda a documentacao da plataforma.
 
 ---
 
@@ -31,7 +31,7 @@ Termos usados em toda a documentacao do Sentinela.
 
 ## Parametros UTM
 
-| Parametro | Uso no Sentinela |
+| Parametro | Uso na plataforma |
 |-----------|------------------|
 | `utm_source` | Origem do trafego (ex: facebook, google, organico) |
 | `utm_medium` | Meio (ex: cpc, social). No Guru, pode conter o `facebook_campaign_id` |
@@ -70,10 +70,10 @@ Termos usados em toda a documentacao do Sentinela.
 | **Cakto** | Token (header) | Filtro por evento (purchase_approved, refund) |
 | **Hubla** | Token (header) | Token gerado pela Hubla na aba "Autenticacao" da regra de webhook |
 | **CartPanda** | Token (header) | Token unico do usuario; webhooks separados por evento (Pedido pago, Pedido Atualizado, Pedido Reembolsado) |
-| **GG Checkout** | Secret definido pelo usuario | Mesmo valor colado no campo "Secret" da GG Checkout e no Sentinela |
-| **LastLink** | Token (header) | Integracao por produto: cria-se uma integracao no Sentinela para cada produto rastreado |
+| **GG Checkout** | Secret definido pelo usuario | Mesmo valor colado no campo "Secret" da GG Checkout e na plataforma |
+| **LastLink** | Token (header) | Integracao por produto: cria-se uma integracao na plataforma para cada produto rastreado |
 | **Eduzz** | x-eduzz-token (header) ou x-signature (HMAC SHA-256 do raw body) | Token chamado "Chave de acesso" no painel Eduzz |
-| **Mundpay** | Token via query param `?token=...` na URL | Mundpay nao permite headers customizados; o usuario gera o token no Sentinela e cola a URL completa |
+| **Mundpay** | Token via query param `?token=...` na URL | Mundpay nao permite headers customizados; o usuario gera o token na plataforma e cola a URL completa |
 | **Monetizze** | x-monetizze-token (header) | Token chamado "Chave Unica" no painel Monetizze |
 | **Greenn** | x-webhook-token (header) | Webhook Token global por conta; webhook configurado em CADA produto na Greenn (mesmo token) |
 

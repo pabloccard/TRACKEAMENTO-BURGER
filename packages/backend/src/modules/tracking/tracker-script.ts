@@ -26,7 +26,7 @@
  *   - pageview quando o DOM carrega; checkout_click (InitiateCheckout) quando a
  *     página vai para o checkout: link, formulário, window.open, botão com a
  *     URL no onclick/data-href, redirecionamento por script (Navigation API)
- *     ou sentinel('checkout', url). Os dois com event_id, que o servidor usa
+ *     ou trk('checkout', url). Os dois com event_id, que o servidor usa
  *     na CAPI.
  *   - Com PIXEL configurado, carrega o pixel do Meta e dispara PageView e
  *     InitiateCheckout no navegador com o mesmo event_id da CAPI: o Meta
@@ -37,7 +37,7 @@
  *     e a maior rolagem vão no campo `hm` do lote. Com ?stl_heatmap=<token>
  *     na URL, não rastreia nada e carrega o heatmap.js (heatmap-script.ts),
  *     que desenha o mapa por cima da página.
- *   - sentinel('track', 'nome', {props}) para eventos manuais.
+ *   - trk('track', 'nome', {props}) para eventos manuais.
  *   - Do Not Track ligado: não faz nada.
  *
  * Modo preview (debug web): a página aberta pelo painel com
@@ -54,12 +54,15 @@ const SOURCE = `(function (w, d) {
   'use strict';
   var TID = __TID__, ENDPOINT = __ENDPOINT__, PARAM = __PARAM__, PIXEL = __PIXEL__, XCOD_UTM = __XCOD_UTM__;
   var n = w.navigator || {};
-  var pending = (w.sentinel && w.sentinel.q) || [];
+  // Nome antigo da fila e do atributo: snippets colados antes da troca de nome
+  // continuam funcionando.
+  var LEGACY = 'sentinel';
+  var pending = ((w.trk && w.trk.q) || []).concat((w[LEGACY] && w[LEGACY].q) || []);
   // Mapa de calor: a página aberta pelo painel com ?stl_heatmap=<token> não é
   // uma visita. Nada é rastreado; carrega só o desenho do mapa por cima.
   var hmToken = (location.search.match(/[?&]stl_heatmap=([a-f0-9]{48})/) || [])[1];
   if (hmToken) {
-    w.sentinel = function () {};
+    w.trk = w[LEGACY] = function () {};
     if (w.__stlHeatmap) return;
     w.__stlHeatmap = { tid: TID, token: hmToken, endpoint: ENDPOINT.replace(/\\/collect$/, '/heatmap-data') };
     var hms = d.createElement('script');
@@ -69,7 +72,7 @@ const SOURCE = `(function (w, d) {
     return;
   }
   if (n.doNotTrack == '1' || n.doNotTrack == 'yes' || w.doNotTrack == '1' || n.msDoNotTrack == '1') {
-    w.sentinel = function () {};
+    w.trk = w[LEGACY] = function () {};
     return;
   }
   if (w.__stlLoaded) return;
@@ -525,11 +528,15 @@ const SOURCE = `(function (w, d) {
     });
   }
 
+  function marked(el) {
+    return !!(el && el.hasAttribute && (el.hasAttribute('data-trk-checkout') || el.hasAttribute('data-' + LEGACY + '-checkout')));
+  }
+
   function decorateAll() {
     decorateTimer = null;
     var links = d.getElementsByTagName('a'), i;
     for (i = 0; i < links.length; i++) {
-      if (isCheckout(links[i], links[i].hasAttribute && links[i].hasAttribute('data-sentinel-checkout'))) decorate(links[i]);
+      if (isCheckout(links[i], marked(links[i]))) decorate(links[i]);
     }
   }
 
@@ -544,7 +551,7 @@ const SOURCE = `(function (w, d) {
       v = el.getAttribute(URL_ATTRS[i]);
       urls = v && v.match(URL_IN_TEXT);
       for (j = 0; urls && j < urls.length; j++) {
-        if (!isCheckout(linkFor(urls[j]), el.hasAttribute('data-sentinel-checkout'))) continue;
+        if (!isCheckout(linkFor(urls[j]), marked(el))) continue;
         found = found || urls[j];
         v = v.split(urls[j]).join(decorateUrl(urls[j]));
         el.setAttribute(URL_ATTRS[i], v);
@@ -557,7 +564,7 @@ const SOURCE = `(function (w, d) {
     var a = ev.target, el = ev.target, url;
     try { hmClick(ev); } catch (e) {}
     while (a && a.nodeName !== 'A') a = a.parentNode;
-    if (isCheckout(a, a && a.hasAttribute && a.hasAttribute('data-sentinel-checkout'))) {
+    if (isCheckout(a, marked(a))) {
       touchSession();
       decorate(a);
       checkout(a.href, 'link');
@@ -574,7 +581,7 @@ const SOURCE = `(function (w, d) {
     if (!url) return;
     touchSession();
     var next = decorateUrl(linkFor(url).href);
-    checkout(next, "sentinel('checkout')");
+    checkout(next, "trk('checkout')");
     location.href = next;
   }
 
@@ -582,7 +589,7 @@ const SOURCE = `(function (w, d) {
     var f = ev.target, action, input;
     if (!f || f.nodeName !== 'FORM') return;
     action = linkFor(f.getAttribute('action') || location.href);
-    if (!isCheckout(action, f.hasAttribute('data-sentinel-checkout'))) return;
+    if (!isCheckout(action, marked(f))) return;
     touchSession();
     input = f.querySelector ? f.querySelector('input[name="' + PARAM + '"]') : null;
     if (!input) {
@@ -605,7 +612,7 @@ const SOURCE = `(function (w, d) {
 
   function track(name, props) {
     if (!name) return;
-    if (name === 'checkout_click') { checkout(location.href, "sentinel('track')"); return; }
+    if (name === 'checkout_click') { checkout(location.href, "trk('track')"); return; }
     enqueue(event('custom', { name: String(name), props: props || null }));
   }
 
@@ -677,7 +684,7 @@ const SOURCE = `(function (w, d) {
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { badge(); pageview(); });
   else { badge(); pageview(); }
 
-  w.sentinel = api;
+  w.trk = w[LEGACY] = api;
   for (var q = 0; q < pending.length; q++) api.apply(null, pending[q]);
 })(window, document);
 `;
@@ -731,7 +738,7 @@ export function buildTrackerScript(
     .replace('__XCOD_UTM__', () => JSON.stringify(!!options.xcodUtm));
 }
 
-/** Resposta para área desconhecida: define sentinel() e não faz nada. */
+/** Resposta para área desconhecida: define trk() e não faz nada. */
 export const NOOP_TRACKER_SCRIPT =
-  '/* Sentinela: area desconhecida, rastreio desligado */\n' +
-  'window.sentinel=function(){};\n';
+  '/* Painel de Tracking: area desconhecida, rastreio desligado */\n' +
+  'window.trk=window.sentinel=function(){};\n';

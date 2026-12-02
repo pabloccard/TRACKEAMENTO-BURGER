@@ -78,7 +78,7 @@ const App = () => (
       defaultTheme="dark"
       enableSystem
       disableTransitionOnChange
-      storageKey="sentinel-theme"
+      storageKey="tracking-theme"
     >
     <AppErrorBoundary>
       <AuthProvider>

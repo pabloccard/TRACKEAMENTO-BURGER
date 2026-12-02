@@ -43,7 +43,7 @@ interface LoadOptions {
 /**
  * Carrega o tracker numa página de vendas de mentira, com o snippet de
  * instalação já tendo enfileirado chamadas (como acontece quando o
- * sentinel() é chamado antes de o tracker.js terminar de baixar).
+ * trk() é chamado antes de o tracker.js terminar de baixar).
  */
 function loadPage(url: string, html = '', opts: LoadOptions = {}): Page {
   const dom = new JSDOM(`<!doctype html><html><body>${html}</body></html>`, {
@@ -89,10 +89,10 @@ function loadPage(url: string, html = '', opts: LoadOptions = {}): Page {
   w.document.addEventListener('submit', (e: Event) => e.preventDefault());
 
   // O loader do snippet: guarda as chamadas até o script chegar.
-  w.sentinel = function () {
-    (w.sentinel.q = w.sentinel.q || []).push(arguments);
+  w.trk = function () {
+    (w.trk.q = w.trk.q || []).push(arguments);
   };
-  for (const args of opts.queued ?? []) w.sentinel(...args);
+  for (const args of opts.queued ?? []) w.trk(...args);
 
   w.eval(
     buildTrackerScript(TID, ENDPOINT, {
@@ -427,10 +427,10 @@ describe('tracker.js', () => {
       expect(calls).toContainEqual(['trackSingle', '123456789012345', 'InitiateCheckout', {}, { eventID: click.event_id }]);
     });
 
-    it('link marcado com data-sentinel-checkout conta mesmo fora da lista de plataformas', async () => {
+    it('link marcado com data-trk-checkout conta mesmo fora da lista de plataformas', async () => {
       const page = loadPage(
         'https://www.loja.com.br/oferta',
-        '<a id="buy" data-sentinel-checkout href="https://minhaloja.exemplo/pagar">Comprar</a>',
+        '<a id="buy" data-trk-checkout href="https://minhaloja.exemplo/pagar">Comprar</a>',
       );
       await ready(page);
       (page.dom.window.document.getElementById('buy') as HTMLElement).click();
@@ -459,23 +459,23 @@ describe('tracker.js', () => {
       expect(events(page).some((e) => e.type === 'checkout_click')).toBe(false);
     });
 
-    it('sentinel("checkout", url) conta e redireciona com o indexador', async () => {
+    it('trk("checkout", url) conta e redireciona com o indexador', async () => {
       const page = loadPage('https://www.loja.com.br/oferta?utm_source=fb');
       await ready(page);
       // jsdom não navega; basta ver que tentou, com a URL decorada.
       const errors: string[] = [];
       page.dom.virtualConsole.on('jsdomError', (e: Error) => errors.push(e.message));
-      page.w.sentinel('checkout', 'https://pay.hotmart.com/X123');
+      page.w.trk('checkout', 'https://pay.hotmart.com/X123');
       expect(events(page).some((e) => e.type === 'checkout_click')).toBe(true);
       const click = events(page).find((e) => e.type === 'checkout_click');
       expect(new URL(click.url).hostname).toBe('www.loja.com.br');
       expect(errors.join()).toMatch(/navigation/i);
     });
 
-    it('sentinel("track", "checkout_click") manual', async () => {
+    it('trk("track", "checkout_click") manual', async () => {
       const page = loadPage('https://www.loja.com.br/oferta');
       await ready(page);
-      page.w.sentinel('track', 'checkout_click');
+      page.w.trk('track', 'checkout_click');
       expect(events(page).some((e) => e.type === 'checkout_click')).toBe(true);
     });
   });
@@ -500,7 +500,7 @@ describe('tracker.js', () => {
     it('evento proprio espera o lote de 2 segundos', async () => {
       const page = loadPage('https://www.loja.com.br/oferta');
       await ready(page);
-      page.w.sentinel('track', 'video_play', { pct: 25 });
+      page.w.trk('track', 'video_play', { pct: 25 });
       expect(events(page).some((e) => e.type === 'custom')).toBe(false);
       await new Promise((r) => setTimeout(r, 2300));
       expect(events(page)).toContainEqual(expect.objectContaining({ type: 'custom', name: 'video_play', props: { pct: 25 } }));
@@ -519,7 +519,7 @@ describe('tracker.js', () => {
       page.hide();
       expect(page.beacons).toHaveLength(0);
       expect(page.dom.window.document.cookie).toBe('');
-      expect(() => page.w.sentinel('track', 'x')).not.toThrow();
+      expect(() => page.w.trk('track', 'x')).not.toThrow();
     });
   });
 
@@ -650,7 +650,7 @@ describe('tracker.js', () => {
       await ready(page);
       page.w.dataLayer = [];
       page.w.dataLayer.push({ event: 'lead' });
-      page.w.sentinel('track', 'video_play');
+      page.w.trk('track', 'video_play');
       page.hide();
       await wait(400);
       expect(messages(page).map((m) => m.type)).toEqual(['pageview']);

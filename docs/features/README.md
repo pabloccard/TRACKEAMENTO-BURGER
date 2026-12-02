@@ -1,6 +1,6 @@
-# Documentacao de Funcionalidades — Sentinela
+# Documentacao de Funcionalidades
 
-Documentacao completa de todas as funcionalidades e regras de negocio da plataforma Sentinela.
+Documentacao completa de todas as funcionalidades e regras de negocio da plataforma.
 
 ## Como usar esta documentacao
 
@@ -64,4 +64,3 @@ Cada documento segue o [template padrao](TEMPLATE.md). Consulte o [glossario](GL
 |-----|-----------|
 | [Configuracoes](10-settings/settings.md) | Conta, aparencia, usuarios |
 | [Aparencia](11-appearance/README.md) | Tema claro/escuro |
-| [Logs no Discord](13-discord-logs/DISCORD_LOGS.md) | Avisos de venda e erro |

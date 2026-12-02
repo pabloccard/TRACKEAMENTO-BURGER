@@ -68,7 +68,7 @@ export default function Live() {
 
   return (
     <DashboardLayout wide>
-      <div className="space-y-5 animate-sentinel-in">
+      <div className="space-y-5 animate-page-in">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-xl font-semibold text-foreground">Ao vivo</h1>

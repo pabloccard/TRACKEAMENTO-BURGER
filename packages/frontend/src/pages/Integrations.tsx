@@ -14,7 +14,7 @@ export default function Integrations() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-4xl space-y-8 animate-sentinel-in">
+      <div className="mx-auto max-w-4xl space-y-8 animate-page-in">
         <div>
           <h1 className="text-xl font-semibold text-foreground">Integrações</h1>
           <p className="mt-1 text-sm text-muted-foreground">
